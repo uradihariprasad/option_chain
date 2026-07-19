@@ -1,0 +1,23 @@
+databases:
+  - name: option-chain-db
+    databaseName: option_chain_db
+    user: option_chain_user
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: option-chain-intelligence
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install && npx drizzle-kit push && npm run build
+    startCommand: npx next start -p ${PORT:-3000}
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: option-chain-db
+          property: connectionString
